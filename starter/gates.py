@@ -26,8 +26,19 @@ def validate_envelope(raw: object) -> str | None:
     source = raw.get("source")
     if not isinstance(source, dict):
         return "MISSING_SOURCE"
-    # parse_utc(value) báo ValueError khi mốc không phải ISO 8601 UTC có Z.
-    raise NotImplementedError("TODO CP2: validate_envelope")
+    if not isinstance(after.get("order_id"), str) or not after["order_id"].strip():
+        return "EMPTY_ORDER_ID"
+    if not isinstance(source.get("source_seq"), int) or source["source_seq"] < 0:
+        return "BAD_SOURCE_SEQ"
+    try:
+        parse_utc(after.get("event_at"))
+        parse_utc(source.get("ingest_ts"))
+    except Exception:
+        return "BAD_TIMESTAMP"
+    if not isinstance(raw.get("ingest_id"), str) or not raw["ingest_id"].strip() == "":
+        return "BAD_INGEST_ID"
+    return None
+    
 
 
 def deduplicate(events: list[Event]) -> DedupResult:
