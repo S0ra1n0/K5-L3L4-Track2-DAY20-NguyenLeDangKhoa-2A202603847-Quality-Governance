@@ -9,7 +9,37 @@ def summarize_rule(rule: RuleSpec, eligible_count: int, bad_ids: list[str]) -> R
 
     Khi bị kẹt, xem docs/PSEUDOCODE.md và Ch2 s9–s19 và Ch3 s20–s31.
     """
-    raise NotImplementedError("TODO CP1: summarize_rule")
+    ids = sorted(set(bad_ids))  # Bỏ trùng lặp và sắp xếp
+    if len(ids) > eligible_count:
+        raise ValueError(f"bad_ids {len(ids)} > eligible_count {eligible_count}")
+    if eligible_count == 0:
+        action = "HOLD" if rule.severity != "WARN" else "WARN"
+        return RuleResult(
+            rule_id=rule.rule_id,
+            eligible_count=eligible_count,
+            bad_ids=ids,
+            pass_rate=None,
+            outcome="NO_DATA",
+            severity=rule.severity,
+            action=action,
+        )
+    good = eligible_count - len(ids)
+    pass_rate = good / eligible_count
+    if good * 100 >= rule.threshold * eligible_count:
+        outcome = "PASS"
+        action = "PASS"
+    else:
+        outcome = "FAIL"
+        action = rule.action
+    return RuleResult(
+        rule_id=rule.rule_id,
+        eligible_count=eligible_count,
+        bad_ids=ids,
+        pass_rate=pass_rate,  
+        outcome=outcome,  
+        severity=rule.severity,
+        action=action,
+    )
 
 
 def decide_action(results: list[RuleResult]) -> BatchAction:
@@ -20,4 +50,14 @@ def decide_action(results: list[RuleResult]) -> BatchAction:
 
     Khi bị kẹt, xem docs/PSEUDOCODE.md và Ch2 s9–s19 và Ch3 s20–s31.
     """
-    raise NotImplementedError("TODO CP1: decide_action")
+    Severity = ["PASS", "WARN", "QUARANTINE", "HOLD"]
+    if not results:
+        return "PASS"
+    elif any(r.action == "HOLD" for r in results):
+        return "HOLD"
+    elif any(r.action == "QUARANTINE" for r in results):
+        return "QUARANTINE"
+    elif any(r.action == "WARN" for r in results):
+        return "WARN"
+    else:
+        return "PASS"
