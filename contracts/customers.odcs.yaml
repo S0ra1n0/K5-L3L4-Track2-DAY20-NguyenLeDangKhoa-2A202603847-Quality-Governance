@@ -1,0 +1,16 @@
+apiVersion: v3.2.0
+kind: DataContract
+id: customers
+name: customers
+version: 1.0.0
+schema:
+  - name: customers
+    logicalType: object
+    properties:
+      - {name: customer_id, logicalType: string, required: true, primaryKey: true} # TODO CP5: add classification
+      - {name: full_name, logicalType: string} # TODO CP5: add classification
+      - {name: email, logicalType: string} # TODO CP5: add classification
+      - {name: phone, logicalType: string} # TODO CP5: add classification
+      - {name: national_id, logicalType: string} # TODO CP5: add classification
+      - {name: region, logicalType: string} # TODO CP5: add classification
+      - {name: segment, logicalType: string} # TODO CP5: add classification
